@@ -280,7 +280,7 @@ Both directories come from path_provider — app-private, no permissions, cleane
 
 ## How this relates to `cellar`
 
-[`cellar`](https://github.com/whuppi/cellar) is the pure-Dart core — the entire engine, with zero Flutter in it, usable from servers and CLIs. This package adds the one thing a Flutter app needs on top: storage-root resolution through path_provider (on Android only the app itself can ask for its directories), wrapped in `openCellar`, plus a re-export of the full core API. Nothing else lives here: cellar knows *how* to store on each system, this package only says *where* a Flutter app stores ([How and where](https://github.com/whuppi/cellar/blob/dev/docs/ARCHITECTURE.md#how-and-where)).
+[`cellar`](https://github.com/whuppi/cellar) is the pure-Dart core — the entire engine, with zero Flutter in it, usable from servers and CLIs. This package adds the one thing a Flutter app needs on top: storage-root resolution through path_provider (on Android only the app itself can ask for its directories), wrapped in `openCellar`, plus a re-export of the full core API. Nothing else lives here: cellar knows *how* to store on each system, this package only says *where* a Flutter app stores.
 
 Rule of thumb: **Flutter app → this package. Anything else → `cellar`.** You never need both in one pubspec.
 

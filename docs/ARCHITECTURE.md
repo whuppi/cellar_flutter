@@ -33,8 +33,7 @@ The load-bearing promises:
    system; the app says where; this package is the Flutter way of
    saying where. Code that changes what is stored, how it is read or
    what survives a crash goes into `cellar`, so a server and a
-   command-line tool get it too. The rule and its reasons are in
-   cellar's [How and where](https://github.com/whuppi/cellar/blob/dev/docs/ARCHITECTURE.md#how-and-where).
+   command-line tool get it too.
 
 ---
 
