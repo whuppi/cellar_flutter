@@ -165,7 +165,6 @@ jobs:
           gradle-cache: ${{ matrix.gradle-cache || 'false' }}
           xcode-cache: ${{ matrix.xcode-cache || 'false' }}
           xcode-cache-target: ${{ matrix.xcode-cache-target || '' }}
-          pods-cache: ${{ matrix.pods-cache || 'false' }}
           emulator: ${{ matrix.emulator || 'false' }}
           simulator: ${{ matrix.simulator || 'false' }}
       - name: Upload test results
