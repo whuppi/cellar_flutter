@@ -24,7 +24,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cellar_flutter/cellar_flutter.dart';
 import 'package:cellar/cellar_lowlevel.dart';
