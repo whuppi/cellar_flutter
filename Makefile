@@ -194,10 +194,13 @@ verify-web:
 # ═══════════════════════════════════════════════════════════════════
 
 # Linux desktop builds need GTK 3. Present → no-op. Missing → install on
-# CI, instruct locally.
+# CI, instruct locally. apt runs with bounds and prints what it does: a
+# mirror that does not answer or a held package lock otherwise waits in
+# silence until the job's own limit ends it.
+APT_BOUNDS := -o DPkg::Lock::Timeout=120 -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
 define ensure_gtk
 	@command -v pkg-config >/dev/null && pkg-config --exists gtk+-3.0 || { \
-		if [ -n "$$CI" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build libgtk-3-dev; \
+		if [ -n "$$CI" ]; then sudo apt-get $(APT_BOUNDS) update && sudo apt-get $(APT_BOUNDS) install -y ninja-build libgtk-3-dev; \
 		else echo "Error: libgtk-3-dev not found. Run: sudo apt-get install -y ninja-build libgtk-3-dev"; exit 1; fi; }
 endef
 
