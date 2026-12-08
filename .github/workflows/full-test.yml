@@ -116,7 +116,7 @@ jobs:
           - { name: "int: Android (ubuntu-x64)",      runner: ubuntu-24.04,        make: test-example-android, timeout: 40, java: true, hw-accel: true, gradle-cache: true, emulator: true }
           - { name: "int: Android (macos-intel) [P]", runner: macos-15-intel,      make: test-example-android, timeout: 60, java: true, hw-accel: true, gradle-cache: true, emulator: true, portability: true }
           - { name: "int: Android (win-x64) [P]",     runner: windows-2025-vs2026, make: test-example-android, timeout: 60, java: true, hw-accel: true, gradle-cache: true, emulator: true, portability: true }
-          - { name: "int: iOS (macos-arm64)",    runner: macos-15,            make: test-example-ios,     timeout: 60, xcode-cache: true, xcode-cache-target: ios, pods-cache: true, simulator: true }
+          - { name: "int: iOS (macos-arm64)",    runner: macos-15,            make: test-example-ios,     timeout: 60, xcode-cache: true, xcode-cache-target: ios, simulator: true }
           - { name: "int: Linux (ubuntu-x64)",   runner: ubuntu-24.04,        make: test-example-linux,   timeout: 30, headless-display: true }
           - { name: "int: macOS (macos-arm64)",  runner: macos-15,            make: test-example-macos,   timeout: 30, xcode-cache: true, xcode-cache-target: macos }
           - { name: "int: Windows (win-x64)",    runner: windows-2025-vs2026, make: test-example-windows, timeout: 40 }
@@ -128,7 +128,7 @@ jobs:
           - { name: "verify: Android (ubuntu-x64)",      runner: ubuntu-24.04,        make: verify-android, timeout: 40, java: true, gradle-cache: true }
           - { name: "verify: Android (macos-arm64) [P]", runner: macos-15,            make: verify-android, timeout: 40, java: true, gradle-cache: true, portability: true }
           - { name: "verify: Android (win-x64) [P]",     runner: windows-2025-vs2026, make: verify-android, timeout: 60, java: true, gradle-cache: true, portability: true }
-          - { name: "verify: iOS (macos-arm64)",    runner: macos-15,            make: verify-ios,     timeout: 40, xcode-cache: true, xcode-cache-target: ios, pods-cache: true }
+          - { name: "verify: iOS (macos-arm64)",    runner: macos-15,            make: verify-ios,     timeout: 40, xcode-cache: true, xcode-cache-target: ios }
           - { name: "verify: Linux (ubuntu-x64)",   runner: ubuntu-24.04,        make: verify-linux,   timeout: 30 }
           - { name: "verify: macOS (macos-arm64)",  runner: macos-15,            make: verify-macos,   timeout: 40, xcode-cache: true, xcode-cache-target: macos }
           - { name: "verify: Web (ubuntu-x64)",      runner: ubuntu-24.04,        make: verify-web, timeout: 30 }
