@@ -4,8 +4,8 @@
 # This file should be version controlled and should not be manually edited.
 
 version:
-  revision: "ee37b97405045145783cd6df94d0dedf10438554"
-  channel: "beta"
+  revision: "ae9b586f34a8443573f82ef57c3bf914a908cbf7"
+  channel: "stable"
 
 project_type: app
 
@@ -13,26 +13,26 @@ project_type: app
 migration:
   platforms:
     - platform: root
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: android
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: ios
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: linux
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: macos
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: web
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
     - platform: windows
-      create_revision: ee37b97405045145783cd6df94d0dedf10438554
-      base_revision: ee37b97405045145783cd6df94d0dedf10438554
+      create_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+      base_revision: ae9b586f34a8443573f82ef57c3bf914a908cbf7
 
   # User provided section
 
