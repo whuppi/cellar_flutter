@@ -34,7 +34,9 @@ drop_first_mirror() {
          if (best == "" || p < bestp) { best = NR; bestp = p } }
     END { print best }' "$mirrors")"
   echo "apt: leaving mirror $(sed -n "${line}p" "$mirrors" | awk '{print $1}')"
-  sudo sed -i "${line}d" "$mirrors"
+  local rest
+  rest="$(sed "${line}d" "$mirrors")"
+  printf '%s\n' "$rest" | sudo tee "$mirrors" >/dev/null
 }
 
 for attempt in 1 2 3; do
