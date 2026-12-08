@@ -1417,29 +1417,25 @@ class _MaterializeTabState extends State<MaterializeTab>
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  OpButton(
-                    'store PNG + materialize',
-                    icon: Icons.image,
-                    () async {
-                      await run('materialize', () async {
-                        await widget.cellar.write(
-                          key,
-                          tinyPng,
-                          contentType: 'image/png',
-                        );
-                        final m = await widget.cellar.materialize(key);
-                        final bytes = await widget.cellar.read(key);
-                        setState(() {
-                          handle = m;
-                          shownBytes = bytes;
-                        });
-                        say(
-                          '✓ handle: ${m.localPath}\n'
-                          '   (${kIsWeb ? 'a Blob URL — usable as an <img> src' : 'a real file path — usable by FFI and native plugins'})',
-                        );
+                  OpButton('store PNG + materialize', icon: Icons.image, () async {
+                    await run('materialize', () async {
+                      await widget.cellar.write(
+                        key,
+                        tinyPng,
+                        contentType: 'image/png',
+                      );
+                      final m = await widget.cellar.materialize(key);
+                      final bytes = await widget.cellar.read(key);
+                      setState(() {
+                        handle = m;
+                        shownBytes = bytes;
                       });
-                    },
-                  ),
+                      say(
+                        '✓ handle: ${m.localPath}\n'
+                        '   (${kIsWeb ? 'a Blob URL — usable as an <img> src' : 'a real file path — usable by FFI and native plugins'})',
+                      );
+                    });
+                  }),
                   OpButton('release', icon: Icons.link_off, () async {
                     await run('release', () async {
                       await handle?.release();

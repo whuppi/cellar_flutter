@@ -36,5 +36,11 @@ dependencies:
   # animation-clock clashes).
   file: ^7.0.1
 
+dev_dependencies:
+  # The lint rules `../analysis_options.yaml` includes: this package has no
+  # options file of its own, so the formatter reads the example's and must
+  # resolve `package:flutter_lints` from here.
+  flutter_lints: ^6.0.0
+
 flutter:
   uses-material-design: true
