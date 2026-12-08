@@ -6,7 +6,7 @@ import 'flutter_roots.dart';
 /// Android, macOS, Windows, Linux, and web.
 ///
 /// Resolves the platform storage roots via path_provider on native
-/// (Android's directories are only knowable by asking the OS); web
+/// (on Android only the app itself can ask for its directories); web
 /// stores in IndexedDB and needs none. Constructs the cellar, awaits
 /// [Cellar.open], and returns it ready to use:
 ///

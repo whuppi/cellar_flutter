@@ -29,6 +29,12 @@ The load-bearing promises:
    storage locations — native roots are caller-supplied, always. The
    sugar that answers "where?" for a Flutter app is the path_provider
    ask, and it lives here, uniformly on every native platform.
+5. **Nothing else lives here.** cellar knows how to store on each
+   system; the app says where; this package is the Flutter way of
+   saying where. Code that changes what is stored, how it is read or
+   what survives a crash goes into `cellar`, so a server and a
+   command-line tool get it too. The rule and its reasons are in
+   cellar's [How and where](https://github.com/whuppi/cellar/blob/dev/docs/ARCHITECTURE.md#how-and-where).
 
 ---
 
