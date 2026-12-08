@@ -193,13 +193,12 @@ verify-web:
 # § 3c — Build helpers
 # ═══════════════════════════════════════════════════════════════════
 
-# Linux desktop builds need GTK 3. Present → no-op. Missing → install on
-# CI, instruct locally. The CI install goes through tool/apt_install.sh,
-# which leaves a slow mirror for the next one.
+# Linux desktop builds need GTK 3 and ninja. CI installs them before the
+# target runs (the `linux-packages` input of its matrix row); a dev machine
+# gets the exact install command instead of a surprise download.
 define ensure_gtk
 	@command -v pkg-config >/dev/null && pkg-config --exists gtk+-3.0 || { \
-		if [ -n "$$CI" ]; then bash tool/apt_install.sh ninja-build libgtk-3-dev; \
-		else echo "Error: libgtk-3-dev not found. Run: sudo apt-get install -y ninja-build libgtk-3-dev"; exit 1; fi; }
+		echo "Error: libgtk-3-dev not found. Run: sudo apt-get install -y ninja-build libgtk-3-dev"; exit 1; }
 endef
 
 # ═══════════════════════════════════════════════════════════════════
