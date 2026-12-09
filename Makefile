@@ -16,6 +16,7 @@ VERBOSE := $(if $(CI),--verbose,)
         test-example test-example-matrix test-example-macos test-example-device \
         test-example-android test-example-ios test-example-linux \
         test-example-windows test-example-web \
+        test-example-web-firefox test-example-web-safari \
         verify-android verify-ios verify-macos verify-linux \
         verify-windows verify-web \
         clean
@@ -41,11 +42,15 @@ hooks:
 # ═══════════════════════════════════════════════════════════════════
 # § 2 — Analyze
 #
-# make format   Formatter in check mode — fails on unformatted files.
+# make format   Formatter in check mode — fails on unformatted files. The
+#               formatter reads analysis_options.yaml, which needs the
+#               resolved packages, so a fresh clone resolves them first.
 # make analyze  dart analyze --fatal-infos over the package + example.
 # ═══════════════════════════════════════════════════════════════════
 
 format:
+	@echo "=== Flutter: pub get ==="
+	@$(FLUTTER) pub get >/dev/null
 	$(DART) format --output=none --set-exit-if-changed .
 
 analyze:
@@ -88,7 +93,8 @@ test:
 # make test-example-matrix   Host-VM journeys: the example UI driven end
 #                            to end through the real storage stack on an
 #                            in-memory disk, across every device profile.
-#                            No device needed — part of check.
+#                            Also runs the rest of example/test, the web
+#                            driver's check. No device needed — part of check.
 # make test-example-macos    Integration smoke on macOS (real filesystem
 #                            through the real path_provider).
 # make test-example-device   Integration smoke on DEVICE=<id>.
@@ -108,8 +114,8 @@ test:
 test-example: test-example-matrix test-example-macos
 
 test-example-matrix:
-	@echo "=== Example: journey matrix (host VM, every device profile) ==="
-	cd example && $(FLUTTER) test $(VERBOSE) $(TIMEOUT) test/journeys
+	@echo "=== Example: host tests (journeys on every device profile, and the web driver's check) ==="
+	cd example && $(FLUTTER) test $(VERBOSE) $(TIMEOUT) test
 
 test-example-macos:
 	@echo "=== Example: integration smoke on macOS ==="
@@ -143,25 +149,32 @@ test-example-windows:
 	@mkdir -p $(TEST_RESULTS_DIR)
 	cd example && $(FLUTTER) test $(VERBOSE) $(TIMEOUT) integration_test/cellar_smoke_test.dart -d windows --file-reporter json:../$(TEST_RESULTS_DIR)/int-windows.json
 
-# Web integration runs through flutter drive (-d web-server) with a single
-# Chrome managed by chromedriver — the same shape as the workspace gold
-# packages' web path, minus WASM threading modes (cellar has none). One
-# shell so the background chromedriver PID survives to the cleanup.
+# Web integration runs through flutter drive (-d web-server) in one browser,
+# started by its WebDriver server: tool/web_driver.sh starts the server, runs
+# the drive, and stops it. BROWSER picks the browser, Chrome by default, so a
+# local run is unchanged; the two targets below set it for a matrix row, since
+# a row names a target. What a browser needs on a CI machine comes from the
+# row (`firefox: true`, `safari: true`), never from here. Chrome alone takes
+# --no-sandbox; flutter drive hands every browser flag to the browser it starts.
+BROWSER ?= chrome
+WEB_DRIVE_FLAGS = $(if $(filter chrome,$(BROWSER)),--web-browser-flag=--no-sandbox,)
+
 test-example-web:
-	@echo "=== Example: Web (integration smoke via flutter drive) ==="
-	@chromedriver --port=4444 >/dev/null 2>&1 & \
-	CD_PID=$$!; \
-	sleep 2; \
-	( cd example && $(FLUTTER) drive \
+	@echo "=== Example: Web in $(BROWSER) (integration smoke via flutter drive) ==="
+	@mkdir -p $(TEST_RESULTS_DIR)
+	@WEB_SMOKE_BROWSER=$(BROWSER) bash tool/web_driver.sh $(BROWSER) 4444 -- sh -c 'cd example && $(FLUTTER) drive \
 	    --driver=test_driver/integration_test.dart \
 	    --target=integration_test/cellar_smoke_test.dart \
 	    -d web-server \
-	    --browser-name=chrome \
+	    --browser-name=$(BROWSER) \
 	    --driver-port=4444 \
-	    --web-browser-flag=--no-sandbox ); \
-	rc=$$?; \
-	kill $$CD_PID 2>/dev/null || true; \
-	exit $$rc
+	    $(WEB_DRIVE_FLAGS)'
+
+test-example-web-firefox: BROWSER := firefox
+test-example-web-firefox: test-example-web
+
+test-example-web-safari: BROWSER := safari
+test-example-web-safari: test-example-web
 
 # ── Verify: release builds of the example ──
 verify-android:
