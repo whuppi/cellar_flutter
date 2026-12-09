@@ -4,11 +4,14 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.0-296.3.beta
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
+  # Material's widgets and theme: `package:flutter/material.dart` is
+  # deprecated in favour of this package.
+  material_ui: ^1.11.1
   crypto: ^3.0.6   # HMAC for the demo FileEncryptor (demo-grade crypto)
   cupertino_icons: ^1.0.8
 

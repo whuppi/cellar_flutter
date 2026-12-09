@@ -12,7 +12,7 @@ TIMEOUT := $(if $(CI),--timeout=30x,)
 VERBOSE := $(if $(CI),--verbose,)
 
 .PHONY: check hooks \
-        analyze analyze-floor format lint-shell platforms test \
+        analyze analyze-floor format lint-shell platforms test-guards test \
         test-example test-example-matrix test-example-macos test-example-device \
         test-example-android test-example-ios test-example-linux \
         test-example-windows test-example-web \
@@ -28,7 +28,11 @@ VERBOSE := $(if $(CI),--verbose,)
 #               cloning — they stay dormant otherwise. Idempotent.
 # ═══════════════════════════════════════════════════════════════════
 
-check: format analyze analyze-floor lint-shell platforms test test-example-matrix
+check: format analyze analyze-floor lint-shell platforms test-guards test test-example-matrix
+
+# make test-guards  The changelog bullet wall.
+test-guards:
+	@./tool/check_changelog_shape.sh
 
 hooks:
 	@git config core.hooksPath .githooks
@@ -189,12 +193,12 @@ verify-web:
 # § 3c — Build helpers
 # ═══════════════════════════════════════════════════════════════════
 
-# Linux desktop builds need GTK 3. Present → no-op. Missing → install on
-# CI, instruct locally.
+# Linux desktop builds need GTK 3 and ninja. CI installs them before the
+# target runs (the `linux-packages` input of its matrix row); a dev machine
+# gets the exact install command instead of a surprise download.
 define ensure_gtk
 	@command -v pkg-config >/dev/null && pkg-config --exists gtk+-3.0 || { \
-		if [ -n "$$CI" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build libgtk-3-dev; \
-		else echo "Error: libgtk-3-dev not found. Run: sudo apt-get install -y ninja-build libgtk-3-dev"; exit 1; fi; }
+		echo "Error: libgtk-3-dev not found. Run: sudo apt-get install -y ninja-build libgtk-3-dev"; exit 1; }
 endef
 
 # ═══════════════════════════════════════════════════════════════════

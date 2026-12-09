@@ -1,0 +1,4 @@
+# Every plain `test()` is bounded: one with no bound of its own gets five
+# seconds at a desk (0.1666 of the runner's 30), and thirty times that on CI,
+# which passes --timeout=30x.
+timeout: 0.1666x
