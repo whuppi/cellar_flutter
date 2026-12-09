@@ -72,7 +72,7 @@ jobs:
       # pull request's run may use such a machine, and one labelled
       # hosted-runners does not.
       - id: runners
-        uses: whuppi/ci/actions/resolve-runners@v3.6.0
+        uses: whuppi/ci/actions/resolve-runners@v3.6.1
         with:
           variables: ${{ toJSON(vars) }}
       - id: resolve
@@ -152,7 +152,7 @@ jobs:
     steps:
       - name: Check filter
         id: filter
-        uses: whuppi/ci/actions/matrix-filter@v3.6.0
+        uses: whuppi/ci/actions/matrix-filter@v3.6.1
         with:
           name: ${{ matrix.name }}
           filter: ${{ needs.inputs.outputs.filter }}
@@ -162,7 +162,7 @@ jobs:
         if: steps.filter.outputs.match == 'true'
         with:
           persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.0
+      - uses: whuppi/ci/actions/make-target@v3.6.1
         if: steps.filter.outputs.match == 'true'
         with:
           make-target: ${{ matrix.make }}
