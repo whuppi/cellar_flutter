@@ -22,7 +22,16 @@ import 'package:integration_test/integration_test.dart';
 import 'support/backup_exclusion_check.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // The web driver reads this to prove that tests ran and passed.
+  tearDownAll(() {
+    binding.reportData = <String, dynamic>{
+      'results': binding.results.map(
+        (k, v) => MapEntry(k, v is String ? v : v.toString()),
+      ),
+    };
+  });
 
   testWidgets('every API surface, real platform storage', (tester) async {
     // ── The unplanted path: openCellar asks the REAL path_provider ──

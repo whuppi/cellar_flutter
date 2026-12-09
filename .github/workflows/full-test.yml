@@ -72,7 +72,7 @@ jobs:
       # pull request's run may use such a machine, and one labelled
       # hosted-runners does not.
       - id: runners
-        uses: whuppi/ci/actions/resolve-runners@v3.1.0
+        uses: whuppi/ci/actions/resolve-runners@v3.6.0
         with:
           variables: ${{ toJSON(vars) }}
       - id: resolve
@@ -120,9 +120,17 @@ jobs:
           - { name: "int: Linux (ubuntu-x64)",   runner: ubuntu-24.04,        make: test-example-linux,   timeout: 30, headless-display: true, linux-packages: "ninja-build libgtk-3-dev" }
           - { name: "int: macOS (macos-arm64)",  runner: macos-15,            make: test-example-macos,   timeout: 30, xcode-cache: true, xcode-cache-target: macos }
           - { name: "int: Windows (win-x64)",    runner: windows-2025-vs2026, make: test-example-windows, timeout: 40 }
+          # Web: the same smoke in each browser. What is run: the newest Chrome
+          # (the build whuppi/ci pins), and the Firefox and Safari of the runner
+          # image, on every system that can host them. Supported and NOT run:
+          # older versions of each, and the browsers on phones.
           - { name: "int: Web (ubuntu-x64)",       runner: ubuntu-24.04,        make: test-example-web, timeout: 40, chrome: true, headless-display: true }
           - { name: "int: Web (macos-arm64) [P]",  runner: macos-15,            make: test-example-web, timeout: 40, chrome: true, portability: true }
           - { name: "int: Web (win-x64) [P]",      runner: windows-2025-vs2026, make: test-example-web, timeout: 40, chrome: true, portability: true }
+          - { name: "int: Web Firefox (ubuntu-x64)",      runner: ubuntu-24.04,        make: test-example-web-firefox, timeout: 40, firefox: true, headless-display: true }
+          - { name: "int: Web Firefox (macos-arm64) [P]", runner: macos-15,            make: test-example-web-firefox, timeout: 40, firefox: true, portability: true }
+          - { name: "int: Web Firefox (win-x64) [P]",     runner: windows-2025-vs2026, make: test-example-web-firefox, timeout: 40, firefox: true, portability: true }
+          - { name: "int: Web Safari (macos-arm64)",      runner: macos-15,            make: test-example-web-safari,  timeout: 40, safari: true }
 
           # ── Verify (release builds) ──
           - { name: "verify: Android (ubuntu-x64)",      runner: ubuntu-24.04,        make: verify-android, timeout: 40, java: true, gradle-cache: true }
@@ -144,7 +152,7 @@ jobs:
     steps:
       - name: Check filter
         id: filter
-        uses: whuppi/ci/actions/matrix-filter@v3.1.0
+        uses: whuppi/ci/actions/matrix-filter@v3.6.0
         with:
           name: ${{ matrix.name }}
           filter: ${{ needs.inputs.outputs.filter }}
@@ -154,12 +162,14 @@ jobs:
         if: steps.filter.outputs.match == 'true'
         with:
           persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.1.0
+      - uses: whuppi/ci/actions/make-target@v3.6.0
         if: steps.filter.outputs.match == 'true'
         with:
           make-target: ${{ matrix.make }}
           java: ${{ matrix.java || 'false' }}
           chrome: ${{ matrix.chrome || 'false' }}
+          firefox: ${{ matrix.firefox || 'false' }}
+          safari: ${{ matrix.safari || 'false' }}
           headless-display: ${{ matrix.headless-display || 'false' }}
           linux-packages: ${{ matrix.linux-packages || '' }}
           hw-accel: ${{ matrix.hw-accel || 'false' }}
