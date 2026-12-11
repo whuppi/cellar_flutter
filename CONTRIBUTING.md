@@ -63,7 +63,7 @@ your fork / feature branch ──PR──► dev
                                     ↓ CI: make targets via the make-target action
                                     ↓ PR title: Conventional Commits (feat: / fix: / etc.)
                                     ↓ squash-merge when green
-                                    ↓ Full test suite via "ready-to-test" label
+                                    ↓ Full test suite via the "test-full" label
                                       (journeys × OS, real-device integration smokes)
 ```
 
