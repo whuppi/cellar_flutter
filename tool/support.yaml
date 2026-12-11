@@ -1,0 +1,194 @@
+# cellar_flutter: what runs where, and why. tool/support_matrix reads this file;
+# the path filter and the quick list of ci.yml, the rows of full-test.yml, the
+# `check:` line of the Makefile and docs/SUPPORT.md are written from it (`make
+# support-write`), and `make support` fails when one of them was edited by hand.
+row_keys: tool/row_keys.txt
+doc: docs/SUPPORT.md
+generated: [.github/workflows/ci.yml, .github/workflows/full-test.yml, Makefile]
+
+runners:
+  ubuntu-24.04:        { label: ubuntu-x64,  at: { host: linux } }
+  macos-15:            { label: macos-arm64, at: { host: macos } }
+  macos-15-intel:      { label: macos-intel, at: { host: macos-intel } }
+  windows-2025-vs2026: { label: win-x64,     at: { host: windows } }
+
+paths:
+  code: [lib/**, test/**, example/**, pubspec.yaml, analysis_options.yaml]
+
+checks:
+  format:              { kind: static, label: Format, paths: [code], timeout: 15 }
+  analyze:             { kind: static, label: Analyze, paths: [code], timeout: 15 }
+  analyze-floor:       { kind: static, label: Analyze floor, paths: [code], timeout: 15 }
+  lint-shell:          { kind: static, label: Shell lint, paths: [code], timeout: 10 }
+  platforms:           { kind: static, label: Platforms, paths: [code], timeout: 15 }
+  test-guards:         { kind: static, label: Guards, timeout: 15 }
+  support:             { kind: static, label: Support file, paths: [code], timeout: 10 }
+  test:                { kind: pkg, label: Package, world: host, paths: [code], timeout: 20 }
+  test-example-matrix: { kind: int, label: Journeys, world: host, paths: [code], timeout: 20 }
+  test-example-android:
+    kind: int
+    label: Android
+    world: app
+    paths: [code]
+    timeout: 40
+    capabilities: { java: true, hw-accel: true, gradle-cache: true, android-emulator: true }
+    in_check: "it needs an Android emulator; Full Test runs it"
+  test-example-ios:
+    kind: int
+    label: iOS
+    world: app
+    paths: [code]
+    timeout: 60
+    capabilities: { xcode-cache: true, xcode-cache-target: ios, ios-simulator: true }
+    in_check: "it needs an iOS simulator; Full Test runs it"
+  test-example-linux:
+    kind: int
+    label: Linux
+    world: app
+    paths: [code]
+    timeout: 30
+    capabilities: { headless-display: true, linux-packages: "ninja-build libgtk-3-dev" }
+    in_check: "it runs on Linux only; Full Test runs it"
+  test-example-macos:
+    kind: int
+    label: macOS
+    world: app
+    paths: [code]
+    timeout: 30
+    capabilities: { xcode-cache: true, xcode-cache-target: macos }
+    in_check: "it runs on macOS only; Full Test runs it"
+  test-example-windows:
+    kind: int
+    label: Windows
+    world: app
+    paths: [code]
+    timeout: 40
+    in_check: "it runs on Windows only; Full Test runs it"
+  test-example-web:
+    kind: int
+    label: Web
+    world: web
+    paths: [code]
+    timeout: 40
+    in_check: "it drives a browser through a WebDriver server; Full Test runs it"
+  verify-android:
+    kind: verify
+    label: Android
+    world: app
+    paths: [code]
+    timeout: 40
+    capabilities: { java: true, gradle-cache: true }
+    in_check: "a release build of the example; Full Test runs it"
+  verify-ios:
+    kind: verify
+    label: iOS
+    world: app
+    paths: [code]
+    timeout: 40
+    capabilities: { xcode-cache: true, xcode-cache-target: ios }
+    in_check: "a release build of the example; Full Test runs it"
+  verify-linux:
+    kind: verify
+    label: Linux
+    world: app
+    paths: [code]
+    timeout: 30
+    capabilities: { linux-packages: "ninja-build libgtk-3-dev" }
+    in_check: "a release build of the example; Full Test runs it"
+  verify-macos:
+    kind: verify
+    label: macOS
+    world: app
+    paths: [code]
+    timeout: 40
+    capabilities: { xcode-cache: true, xcode-cache-target: macos }
+    in_check: "a release build of the example; Full Test runs it"
+  verify-web:
+    kind: verify
+    label: Web
+    world: app
+    paths: [code]
+    timeout: 30
+    in_check: "a release build of the example; Full Test runs it"
+  verify-windows:
+    kind: verify
+    label: Windows
+    world: app
+    paths: [code]
+    timeout: 40
+    in_check: "a release build of the example; Full Test runs it"
+  test-example-device: { local: "it runs on a device the developer names with DEVICE" }
+
+worlds:
+  # The tests that need no device: they run in the Dart VM of the machine.
+  host:
+    view: [host]
+    factors:
+      check: { from: check }
+      host:  { from: runner, values: [linux, macos, windows] }
+  # The example as an app: started on a device or built for one. The check is
+  # the target; the host is the machine that builds it.
+  app:
+    view: [host]
+    factors:
+      check: { from: check }
+      host:  { from: runner, values: [linux, macos, macos-intel, windows] }
+    never:
+      - { at: { check: test-example-android, host: macos }, why: "a hosted arm64 Mac cannot start the Android emulator" }
+      - { at: { check: [test-example-ios, verify-ios, test-example-macos, verify-macos], host: [linux, windows] }, why: "Xcode exists on macOS only" }
+      - { at: { check: [test-example-linux, verify-linux], host: [macos, macos-intel, windows] }, why: "Flutter builds a Linux app on Linux only" }
+      - { at: { check: [test-example-windows, verify-windows], host: [linux, macos, macos-intel] }, why: "Flutter builds a Windows app on Windows only" }
+    verdicts:
+      - at: { host: macos-intel }
+        proof: argued
+        why: "the Intel Mac is in the rows for one job, the Android emulator, which a hosted arm64 Mac cannot start; every build it could make is made on the arm64 Mac with the same Xcode and SDK"
+  web:
+    view: [browser, host]
+    factors:
+      check:   { from: check }
+      browser:
+        arg: BROWSER
+        values:
+          chrome:  { label: Chrome,  capabilities: { chrome: true } }
+          firefox: { label: Firefox, capabilities: { firefox: true } }
+          safari:  { label: Safari,  capabilities: { safari: true } }
+      host:
+        from: runner
+        values:
+          linux:   { capabilities: { headless-display: true } }
+          macos:   {}
+          windows: {}
+    never:
+      - { at: { browser: safari, host: [linux, windows] }, why: "Safari exists on macOS only" }
+
+rows:
+  - { cell: host/test/linux,                       runner: ubuntu-24.04 }
+  - { cell: host/test/macos,                       runner: macos-15 }
+  - { cell: host/test/windows,                     runner: windows-2025-vs2026, timeout: 30 }
+  - { cell: host/test-example-matrix/linux,        runner: ubuntu-24.04 }
+  - { cell: host/test-example-matrix/macos,        runner: macos-15 }
+  - { cell: host/test-example-matrix/windows,      runner: windows-2025-vs2026, timeout: 30 }
+  - { cell: app/test-example-android/linux,        runner: ubuntu-24.04 }
+  - { cell: app/test-example-android/macos-intel,  runner: macos-15-intel, timeout: 60 }
+  - { cell: app/test-example-android/windows,      runner: windows-2025-vs2026, timeout: 60 }
+  - { cell: app/test-example-ios/macos,            runner: macos-15 }
+  - { cell: app/test-example-linux/linux,          runner: ubuntu-24.04 }
+  - { cell: app/test-example-macos/macos,          runner: macos-15 }
+  - { cell: app/test-example-windows/windows,      runner: windows-2025-vs2026 }
+  - { cell: web/test-example-web/chrome/linux,     runner: ubuntu-24.04 }
+  - { cell: web/test-example-web/chrome/macos,     runner: macos-15 }
+  - { cell: web/test-example-web/chrome/windows,   runner: windows-2025-vs2026 }
+  - { cell: web/test-example-web/firefox/linux,    runner: ubuntu-24.04 }
+  - { cell: web/test-example-web/firefox/macos,    runner: macos-15 }
+  - { cell: web/test-example-web/firefox/windows,  runner: windows-2025-vs2026 }
+  - { cell: web/test-example-web/safari/macos,     runner: macos-15 }
+  - { cell: app/verify-android/linux,              runner: ubuntu-24.04 }
+  - { cell: app/verify-android/macos,              runner: macos-15 }
+  - { cell: app/verify-android/windows,            runner: windows-2025-vs2026, timeout: 60 }
+  - { cell: app/verify-ios/macos,                  runner: macos-15 }
+  - { cell: app/verify-linux/linux,                runner: ubuntu-24.04 }
+  - { cell: app/verify-macos/macos,                runner: macos-15 }
+  - { cell: app/verify-web/linux,                  runner: ubuntu-24.04 }
+  - { cell: app/verify-web/macos,                  runner: macos-15, timeout: 40 }
+  - { cell: app/verify-web/windows,                runner: windows-2025-vs2026, timeout: 40 }
+  - { cell: app/verify-windows/windows,            runner: windows-2025-vs2026 }

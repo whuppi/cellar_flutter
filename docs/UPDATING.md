@@ -96,7 +96,7 @@ different things.
 
 Then run `fvm flutter analyze` in `example/`, `fvm flutter build <platform>
 --config-only` for `apk`, `ios` and `macos`, `make verify-android` and
-`make check`. Add `ready-to-test` to the PR and read every row of the Full
+`make check`. Add `test-full` to the PR and read every row of the Full
 Test. Merge the upgrade whole, or keep it open: never half of it.
 
 ---

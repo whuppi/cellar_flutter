@@ -1,6 +1,8 @@
-# CI — every PR. Fast gate: format, analyze, floor-analyze, platform support,
-# test guards, unit (VM), and web (real Chrome). Each job runs a Makefile target
-# through the shared make-target action, so the same commands run locally.
+# CI — every PR. Fast gate: the checks of `make check` that need no device:
+# format, analyze, floor-analyze, shell lint, platform support, the guards, the
+# support file, the package tests and the example's journeys. Each job runs a
+# Makefile target through the shared make-target action, so the same commands
+# run locally.
 # Runner-agnostic — all jobs run on one configurable runner (default ubuntu).
 name: CI
 
@@ -48,7 +50,7 @@ jobs:
     permissions:
       contents: read  # checkout + paths-filter, read-only
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      sets: ${{ steps.filter.outputs.changes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,121 +59,60 @@ jobs:
         id: filter
         with:
           filters: |
+            # support:begin paths
             code:
               - 'lib/**'
               - 'test/**'
               - 'example/**'
-              - 'tool/**'
               - 'pubspec.yaml'
               - 'analysis_options.yaml'
               - 'Makefile'
               - '.github/**'
+              - 'tool/**'
+            # support:end paths
 
-  format:
-    name: Format
+  # Each check of tool/support.yaml, once, on the default runner, the way a row
+  # of Full Test runs: through make-target, which sets the machine up from the
+  # entry's keys. A check runs when the pull request touched one of its path
+  # sets; one with no path set (the guards) always runs. The list is written by
+  # `make support-write`.
+  checks:
+    name: ${{ matrix.name }}
     needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # support:begin fast
+          - { name: "Format", make: format, paths: "code", timeout: 15 }
+          - { name: "Analyze", make: analyze, paths: "code", timeout: 15 }
+          - { name: "Analyze floor", make: analyze-floor, paths: "code", timeout: 15 }
+          - { name: "Shell lint", make: lint-shell, paths: "code", timeout: 10 }
+          - { name: "Platforms", make: platforms, paths: "code", timeout: 15 }
+          - { name: "Guards", make: test-guards, paths: "", timeout: 15 }
+          - { name: "Support file", make: support, paths: "code", timeout: 10 }
+          - { name: "Package", make: test, paths: "code", timeout: 20 }
+          - { name: "Journeys", make: test-example-matrix, paths: "code", timeout: 20 }
+          # support:end fast
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ !matrix.paths || contains(fromJSON(needs.changes.outputs.sets), matrix.paths) }}
         with:
           persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
+      - uses: whuppi/ci/actions/make-target@v6.1.0
+        if: ${{ !matrix.paths || contains(fromJSON(needs.changes.outputs.sets), matrix.paths) }}
         with:
-          make-target: format
-
-  analyze:
-    name: Analyze
-    needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
-        with:
-          make-target: analyze
-
-  # Analyze the shipped code against the OLDEST in-range deps, so the wide lower
-  # bounds are honest, not just the newest a fresh build resolves.
-  analyze-floor:
-    name: Analyze (floor deps)
-    needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
-        with:
-          make-target: analyze-floor
-
-  # Gate pub.dev platform support: pana must still report all 6 platforms, so an
-  # unconditional dart:io import that silently drops web is caught here, not on
-  # pub.dev after publish.
-  platforms:
-    name: Platform support
-    needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
-        with:
-          make-target: platforms
-
-  test:
-    name: Package tests
-    needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
-        with:
-          make-target: test
-
-  test-example-matrix:
-    name: Example journeys (host VM)
-    needs: [inputs, changes]
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.inputs.outputs.runner }}
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: whuppi/ci/actions/make-target@v3.6.1
-        with:
-          make-target: test-example-matrix
+          row: ${{ toJSON(matrix) }}
+          row-extra-keys: paths
 
   gate:
     name: CI Gate
     if: always()
-    needs: [inputs, changes, format, analyze, analyze-floor, platforms, test, test-example-matrix]
+    needs: [inputs, changes, checks]
     runs-on: ${{ needs.inputs.outputs.runner }}
     timeout-minutes: 5
     permissions: {}
@@ -180,27 +121,10 @@ jobs:
         shell: bash
         env:
           CHANGES: ${{ needs.changes.result }}
-          CODE: ${{ needs.changes.outputs.code }}
-          FORMAT: ${{ needs.format.result }}
-          ANALYZE: ${{ needs.analyze.result }}
-          FLOOR: ${{ needs.analyze-floor.result }}
-          PLATFORMS: ${{ needs.platforms.result }}
-          PKG: ${{ needs.test.result }}
-          JOURNEYS: ${{ needs.test-example-matrix.result }}
+          CHECKS: ${{ needs.checks.result }}
         run: |
-          # A failed (not skipped) changes job clears its outputs, so CODE
-          # arrives empty — which must NOT read as "doc-only". Gate on the job
-          # result before trusting its output.
-          if [[ "$CHANGES" != "success" ]]; then
-            echo "FAILED: change detection did not succeed (changes=$CHANGES)"
-            exit 1
-          fi
-          if [[ "$CODE" != "true" ]]; then
-            echo "Doc-only PR — CI gate passes"
-            exit 0
-          fi
-          if [[ "$FORMAT" != "success" ]] || [[ "$ANALYZE" != "success" ]] || [[ "$FLOOR" != "success" ]] || [[ "$PLATFORMS" != "success" ]] || [[ "$PKG" != "success" ]] || [[ "$JOURNEYS" != "success" ]]; then
-            echo "FAILED: format=$FORMAT analyze=$ANALYZE floor=$FLOOR platforms=$PLATFORMS pkg=$PKG journeys=$JOURNEYS"
+          if [[ "$CHANGES" != "success" ]] || [[ "$CHECKS" != "success" ]]; then
+            echo "FAILED: changes=$CHANGES checks=$CHECKS"
             exit 1
           fi
           echo "All CI checks passed"

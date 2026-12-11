@@ -11,12 +11,11 @@ TEST_RESULTS_DIR ?= test-results
 TIMEOUT := $(if $(CI),--timeout=30x,)
 VERBOSE := $(if $(CI),--verbose,)
 
-.PHONY: check hooks \
+.PHONY: check hooks support support-write \
         analyze analyze-floor format lint-shell platforms test-guards test \
         test-example test-example-matrix test-example-macos test-example-device \
         test-example-android test-example-ios test-example-linux \
         test-example-windows test-example-web \
-        test-example-web-firefox test-example-web-safari \
         verify-android verify-ios verify-macos verify-linux \
         verify-windows verify-web \
         clean
@@ -29,7 +28,19 @@ VERBOSE := $(if $(CI),--verbose,)
 #               cloning — they stay dormant otherwise. Idempotent.
 # ═══════════════════════════════════════════════════════════════════
 
-check: format analyze analyze-floor lint-shell platforms test-guards test test-example-matrix
+# support:begin make-check
+check: format analyze analyze-floor lint-shell platforms test-guards support test test-example-matrix
+# support:end make-check
+
+# The support file against what was written from it: the lists of ci.yml and
+# full-test.yml, the `check:` line above and docs/SUPPORT.md. `make
+# support-write` writes them again after a change of tool/support.yaml.
+support:
+	@$(DART) pub get --directory=tool/support_matrix > /dev/null
+	@$(DART) run tool/support_matrix/bin/support_matrix.dart check
+support-write:
+	@$(DART) pub get --directory=tool/support_matrix > /dev/null
+	@$(DART) run tool/support_matrix/bin/support_matrix.dart write
 
 # make test-guards  The changelog bullet wall.
 test-guards:
@@ -48,13 +59,19 @@ hooks:
 # make analyze  dart analyze --fatal-infos over the package + example.
 # ═══════════════════════════════════════════════════════════════════
 
+# The package's own Dart: what `format` and `analyze` read. The Dart under
+# tool/ is stamped from whuppi/ci, where it is formatted, analyzed and tested:
+# formatting it here would make every copy drift, and analyzing it here needs
+# the tool's own packages, which a run that only analyzes has not fetched.
+FORMAT_DIRS := lib test example
+
 format:
 	@echo "=== Flutter: pub get ==="
 	@$(FLUTTER) pub get >/dev/null
-	$(DART) format --output=none --set-exit-if-changed .
+	$(DART) format --output=none --set-exit-if-changed $(FORMAT_DIRS)
 
 analyze:
-	@DART="$(DART)" FLUTTER="$(FLUTTER)" bash tool/analyze_core.sh
+	@DART="$(DART)" FLUTTER="$(FLUTTER)" ANALYZE_DIRS="lib test" bash tool/analyze_core.sh
 
 # Floor-analyze: prove the pubspec's LOWER bounds actually work, then
 # restore the lockfile so the working tree is untouched.
@@ -152,9 +169,9 @@ test-example-windows:
 # Web integration runs through flutter drive (-d web-server) in one browser,
 # started by its WebDriver server: tool/web_driver.sh starts the server, runs
 # the drive, and stops it. BROWSER picks the browser, Chrome by default, so a
-# local run is unchanged; the two targets below set it for a matrix row, since
-# a row names a target. What a browser needs on a CI machine comes from the
-# row (`firefox: true`, `safari: true`), never from here. Chrome alone takes
+# local run is unchanged; a row of the support file passes it as an argument
+# (`make test-example-web BROWSER=firefox`). What a browser needs on a CI
+# machine comes from the row (`firefox: true`, `safari: true`), never from here. Chrome alone takes
 # --no-sandbox; flutter drive hands every browser flag to the browser it starts.
 BROWSER ?= chrome
 WEB_DRIVE_FLAGS = $(if $(filter chrome,$(BROWSER)),--web-browser-flag=--no-sandbox,)
@@ -169,12 +186,6 @@ test-example-web:
 	    --browser-name=$(BROWSER) \
 	    --driver-port=4444 \
 	    $(WEB_DRIVE_FLAGS)'
-
-test-example-web-firefox: BROWSER := firefox
-test-example-web-firefox: test-example-web
-
-test-example-web-safari: BROWSER := safari
-test-example-web-safari: test-example-web
 
 # ── Verify: release builds of the example ──
 verify-android:
